@@ -1,93 +1,133 @@
-// Haleema Sadia — Portfolio interactions (vanilla JS, no dependencies)
-(function () {
-  "use strict";
+// Outstanding Modern Portfolio JS
 
-  // Footer year
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  // Mobile navigation toggle
-  var toggle = document.querySelector(".nav-toggle");
-  var links = document.getElementById("nav-links");
-  if (toggle && links) {
-    toggle.addEventListener("click", function () {
-      var open = links.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+// Fade-in on scroll for sections
+function revealOnScroll() {
+    const reveals = document.querySelectorAll('.fade-in');
+    const windowHeight = window.innerHeight;
+    reveals.forEach(section => {
+        const sectionTop = section.getBoundingClientRect().top;
+        if (sectionTop < windowHeight - 80) {
+            section.classList.add('visible');
+        }
     });
-    links.addEventListener("click", function (event) {
-      if (event.target.closest("a")) {
-        links.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
+}
+window.addEventListener('scroll', revealOnScroll);
+window.addEventListener('DOMContentLoaded', revealOnScroll);
 
-  // Graceful image fallback: hide broken images so the gradient panel shows instead
-  document.querySelectorAll("img").forEach(function (img) {
-    function markMissing() { img.classList.add("img-missing"); }
-    img.addEventListener("error", markMissing);
-    if (img.complete && img.naturalWidth === 0) markMissing();
+// Smooth scroll for navbar links
+const navLinkItems = document.querySelectorAll('.nav-links a');
+navLinkItems.forEach(link => {
+    link.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href').substring(1);
+        const target = document.getElementById(targetId);
+        if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+});
+
+// Highlight active section in navbar
+function highlightNav() {
+    const sections = document.querySelectorAll('section');
+    const scrollY = window.scrollY + 120;
+    navLinkItems.forEach(link => {
+        link.classList.remove('active');
+        const section = document.getElementById(link.getAttribute('href').substring(1));
+        if (section && section.offsetTop <= scrollY && section.offsetTop + section.offsetHeight > scrollY) {
+            link.classList.add('active');
+        }
+    });
+}
+window.addEventListener('scroll', highlightNav);
+window.addEventListener('DOMContentLoaded', highlightNav);
+
+// Back to Top Button functionality with animation
+const backToTopBtn = document.getElementById('backToTop');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+        backToTopBtn.style.display = 'block';
+    } else {
+        backToTopBtn.style.display = 'none';
+    }
+});
+backToTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    backToTopBtn.classList.add('clicked');
+    setTimeout(() => backToTopBtn.classList.remove('clicked'), 400);
+});
+
+// Animate skill bars when in viewport (if you add them)
+function animateSkills() {
+    const skills = document.querySelectorAll('.skill-progress');
+    skills.forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => {
+            bar.style.width = width;
+        }, 200);
+    });
+}
+function isInViewport(element) {
+    const rect = element.getBoundingClientRect();
+    return (
+        rect.top < window.innerHeight && rect.bottom > 0
+    );
+}
+window.addEventListener('scroll', function() {
+    const skillsSection = document.querySelector('.skills-section');
+    if (skillsSection && isInViewport(skillsSection)) {
+        animateSkills();
+    }
+}, { passive: true });
+window.addEventListener('DOMContentLoaded', function() {
+    const skillsSection = document.querySelector('.skills-section');
+    if (skillsSection && isInViewport(skillsSection)) {
+        animateSkills();
+    }
+});
+
+// Dark mode toggle functionality
+const darkModeToggle = document.getElementById('darkModeToggle');
+const darkModeIcon = document.getElementById('darkModeIcon');
+
+function setDarkMode(enabled) {
+    if (enabled) {
+        document.body.classList.add('dark-mode');
+        if (darkModeIcon) darkModeIcon.textContent = '☀️';
+        localStorage.setItem('darkMode', 'enabled');
+    } else {
+        document.body.classList.remove('dark-mode');
+        if (darkModeIcon) darkModeIcon.textContent = '🌙';
+        localStorage.setItem('darkMode', 'disabled');
+    }
+}
+
+if (darkModeToggle && darkModeIcon) {
+    darkModeToggle.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark-mode');
+        setDarkMode(!isDark);
+    });
+
+    // Load dark mode preference on page load
+    window.addEventListener('DOMContentLoaded', () => {
+        const darkPref = localStorage.getItem('darkMode');
+        setDarkMode(darkPref === 'enabled');
+    });
+}
+
+// Hamburger menu toggle for mobile nav
+const hamburger = document.getElementById('hamburger');
+const navLinksList = document.querySelector('.nav-links');
+
+if (hamburger && navLinksList) {
+  hamburger.addEventListener('click', function () {
+    document.body.classList.toggle('nav-open');
   });
-
-  // Reveal sections on scroll
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("visible"); });
-  }
-
-  // Highlight the nav link for the section currently in view
-  var navAnchors = Array.prototype.slice.call(document.querySelectorAll(".nav-links a[href^='#']"));
-  var sections = navAnchors
-    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
-    .filter(Boolean);
-  if ("IntersectionObserver" in window && sections.length) {
-    var navObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          navAnchors.forEach(function (a) {
-            a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
-          });
-        }
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    sections.forEach(function (s) { navObserver.observe(s); });
-  }
-  // TapMate video fallback: show the placeholder panel if the demo file is not there yet
-  var videoFrame = document.getElementById("tapmate-video-frame");
-  var tapmateVideo = document.getElementById("tapmate-video");
-  if (videoFrame && tapmateVideo) {
-    var markVideoMissing = function () { videoFrame.classList.add("video-missing"); };
-    tapmateVideo.addEventListener("error", markVideoMissing);
-    var source = tapmateVideo.querySelector("source");
-    if (source) source.addEventListener("error", markVideoMissing);
-    if (tapmateVideo.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) markVideoMissing();
-  }
-
-  // Gentle 3D tilt on project cards (fine pointers only, never with reduced motion)
-  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!reducedMotion && finePointer) {
-    document.querySelectorAll(".project-card.tilt").forEach(function (card) {
-      card.addEventListener("pointermove", function (event) {
-        var rect = card.getBoundingClientRect();
-        var px = (event.clientX - rect.left) / rect.width - 0.5;
-        var py = (event.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = "perspective(900px) rotateX(" + (-py * 7).toFixed(2) + "deg) rotateY(" + (px * 9).toFixed(2) + "deg) translateY(-3px)";
-      });
-      card.addEventListener("pointerleave", function () {
-        card.style.transform = "";
-      });
+  // Close menu when a nav link is clicked (mobile only)
+  navLinksList.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', function () {
+      document.body.classList.remove('nav-open');
     });
-  }
-})();
+  });
+} 
